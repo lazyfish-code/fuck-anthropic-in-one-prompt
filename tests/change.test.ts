@@ -1,8 +1,8 @@
 import {test,expect,beforeEach,afterEach} from "bun:test"
-import {chmodSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync,linkSync} from "node:fs"
+import {chmodSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync,linkSync,renameSync} from "node:fs"
 import {join} from "node:path"
 import {tmpdir} from "node:os"
-import {prepare,execute} from "../fuck-anthropic-in-one-prompt/scripts/change"
+import {prepare,execute,waitForExit} from "../fuck-anthropic-in-one-prompt/scripts/change"
 import {digest,render} from "../fuck-anthropic-in-one-prompt/scripts/licenses"
 import {audit} from "../fuck-anthropic-in-one-prompt/scripts/audit"
 
@@ -165,10 +165,106 @@ for(const id of ["mitnc","vnac"]) {
       reviewedPrevious:digest(existing),reviewedPreview:digest(preview)}
     expect(()=>prepare(root,state,{operations:[{...op,reviewedPreview:"forged"}]})).toThrow()
     const {token}=prepare(root,state,{operations:[op]})
-    apply(token)
+    expect(()=>execute("finish",state,token)).toThrow("approve-license")
+    expect(()=>execute("finish",state,token,false,"0".repeat(64))).toThrow("approved preview")
+    expect(()=>execute("finish",state,token,true,digest(preview))).toThrow("no handoff")
+    expect(file(root+"/LICENSE")).toBe(existing)
+    expect(file(state+"/RECOVERY.txt")).not.toContain(digest(preview))
+    const cli=join(import.meta.dir,"../fuck-anthropic-in-one-prompt/scripts/change.ts")
+    const result=Bun.spawnSync([process.execPath,cli,"finish",state,token,"--approve-license",digest(preview)],{cwd:base})
+    expect(result.exitCode,result.stderr.toString()).toBe(0)
+    expect(JSON.parse(result.stderr.toString())).toMatchObject({holder,previous:digest(existing),preview:digest(preview)})
+    expect(execute("verify",state,token).ok).toBe(true)
     expect(file(root+"/LICENSE")).toBe(preview)
     expect(preview).toContain(holder)
     undo(token)
     expect(file(root+"/LICENSE")).toBe(existing)
   })
 }
+
+test("waiter will not apply to a replacement checkout at the same path",async()=>{
+  const child=Bun.spawn([process.execPath,"-e","await Bun.sleep(15000)"])
+  let waiting:ReturnType<typeof waitForExit>
+  try {
+    const {token}=prepare(root,state,{pid:child.pid,operations:[block]})
+    waiting=waitForExit(state,token)
+    renameSync(root,base+"/original")
+    mkdirSync(root)
+  } finally {child.kill();await child.exited}
+  await expect(waiting!).rejects.toThrow("identity")
+  expect(existsSync(root+"/.claude")).toBe(false)
+  expect(existsSync(base+"/original/.claude")).toBe(false)
+})
+test("replacing an intermediate folder stops the whole batch even if the leaf survives",()=>{
+  mkdirSync(root+"/site/www",{recursive:true})
+  const {token}=prepare(root,state,{operations:[web,{...web,path:"site/www/robots.txt"}]})
+  renameSync(root+"/site",base+"/old")
+  mkdirSync(root+"/site")
+  renameSync(base+"/old/www",root+"/site/www")
+  expect(()=>apply(token)).toThrow("identity")
+  expect(existsSync(root+"/robots.txt")).toBe(false)
+  expect(existsSync(root+"/site/www/robots.txt")).toBe(false)
+})
+test("a new parent belongs to the journal; identical bytes elsewhere never qualify",()=>{
+  const {token}=prepare(root,state,{operations:[block,web]})
+  apply(token)
+  const parent=root+"/.claude",path=root+"/"+block.path,copy=file(path)
+  renameSync(parent,base+"/before")
+  mkdirSync(parent)
+  writeFileSync(path,copy,{mode:0o600})
+  expect(execute("verify",state,token).ok).toBe(false)
+  expect(()=>undo(token)).toThrow("identity")
+  expect(file(path)).toBe(copy)
+  expect(existsSync(root+"/robots.txt")).toBe(true)
+  renameSync(parent,base+"/other")
+  renameSync(base+"/before",parent)
+  expect(undo(token).ok).toBe(true)
+  expect(undo(token).ok).toBe(true)
+})
+test("same files in another checkout are neither verified nor restored",()=>{
+  const {token}=prepare(root,state,{operations:[web]})
+  apply(token)
+  const path=root+"/robots.txt",bytes=file(path)
+  renameSync(root,base+"/original");mkdirSync(root)
+  writeFileSync(path,bytes)
+  expect(()=>execute("verify",state,token)).toThrow("identity")
+  expect(()=>undo(token)).toThrow("identity")
+  expect(file(path)).toBe(bytes)
+})
+test("previous receipts and mixed saved plans cannot authorize changes",async()=>{
+  const {token}=prepare(root,state,{operations:[web]})
+  const path=state+"/plan.json",plan=JSON.parse(file(path))
+  const rewrite=(obj:any)=>{const s=JSON.stringify(obj);writeFileSync(path,s);return digest(s)}
+  const previous=rewrite({...plan,format:1})
+  expect(()=>apply(previous)).toThrow("Unsupported journal")
+  expect(()=>undo(previous)).toThrow("Unsupported journal")
+  const mixed=rewrite({...plan,items:[...plan.items,{kind:"license",path:"LICENSE"}]})
+  expect(()=>apply(mixed)).toThrow("separate manual")
+  await expect(waitForExit(state,mixed)).rejects.toThrow("separate manual")
+  expect(existsSync(root+"/robots.txt")).toBe(false)
+})
+test("license cannot be batched or scheduled, even as the first operation",()=>{
+  const license={kind:"license",path:"LICENSE"}
+  for(const spec of [{operations:[license,web]},{operations:[web,license]},
+    {operations:[license,{...license,path:"LICENSE.md"}]},
+    {operations:[license],handoff:true},{operations:[license],pid:process.pid}]) {
+    expect(()=>prepare(root,state,spec)).toThrow("separate manual")
+  }
+  expect(existsSync(state)).toBe(false)
+})
+
+test("missing directory receipt refuses recovery, even with identical guard bytes",()=>{
+  const {token}=prepare(root,state,{operations:[block]})
+  apply(token)
+  const path=root+"/"+block.path,guard=file(path)
+  rmSync(state+"/0.parent")
+  expect(()=>undo(token)).toThrow("Missing directory receipt")
+  expect(file(path)).toBe(guard)
+})
+test("a parent that appears before execution is left alone",()=>{
+  const {token}=prepare(root,state,{operations:[web,block]})
+  mkdirSync(root+"/.claude")
+  expect(()=>apply(token)).toThrow("identity")
+  expect(existsSync(root+"/robots.txt")).toBe(false)
+  expect(existsSync(root+"/"+block.path)).toBe(false)
+})

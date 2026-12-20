@@ -8,7 +8,11 @@ Ask your agent to find where Anthropic can reach your code, sites or data, close
 
 **Install:** copy the [Skill folder](fuck-anthropic-in-one-prompt/) into your agent's personal skills directory. **Run:** use the line above. **Already excluding Claude?** Start outside the protected workspace with a permitted agent. Do not feed the material to Claude just to block Claude.
 
-**v0.1.0 · Lazy Fish** · [Download the Skill](https://github.com/lazyfish-code/fuck-anthropic-in-one-prompt/releases/download/v0.1.0/fuck-anthropic-in-one-prompt-0.1.0-skill.zip) · [Source, checksums and release notes](https://github.com/lazyfish-code/fuck-anthropic-in-one-prompt/releases/tag/v0.1.0)
+**[Release · v0.1.1](https://github.com/lazyfish-code/fuck-anthropic-in-one-prompt/releases/tag/v0.1.1)** · **[License · UDSL 0.1](LICENSE)** · Lazy Fish · [Download the Skill](https://github.com/lazyfish-code/fuck-anthropic-in-one-prompt/releases/download/v0.1.1/fuck-anthropic-in-one-prompt-0.1.1-skill.zip) · [Source, checksums and release notes](https://github.com/lazyfish-code/fuck-anthropic-in-one-prompt/releases/tag/v0.1.1)
+
+[Inspect SKILL.md](fuck-anthropic-in-one-prompt/SKILL.md) · [Report a redacted Claude run](https://github.com/lazyfish-code/fuck-anthropic-in-one-prompt/issues/new?template=01-claude-run.yml) · [Security](SECURITY.md)
+
+**Upgrading from v0.1.0?** Stop pending waiters first. Recreate pending plans. For earlier changes keep your private snapshots and follow [manual recovery](fuck-anthropic-in-one-prompt/references/handoff.md). Never reuse a plan on another checkout. Apply a license only in a separate, manually confirmed step after technical verification.
 
 Using Claude? Read [the conflict of interest notice](#ai-safety-human-welfare-and-informed-consent). Claude is instructed to tell you even if you skip it.
 
@@ -53,7 +57,7 @@ Claude Code compatibility has not been independently verified by the author. We 
 
 ## Reproduce the result
 
-From the full source package, run `bun tests/demo.ts`. It creates a temporary synthetic project, uses separate processes for plan, cutover, verification and recovery, and cleans up. No Claude API calls.
+The first audit line describes the known test fixture. From the full source package, run `bun tests/demo.ts`. It creates a temporary synthetic project, uses separate processes for plan, cutover, verification and recovery, and cleans up. No Claude API calls.
 
 ```text
 AUDIT     secondary Claude route behind primary
@@ -108,10 +112,16 @@ Whenever a proposal, instruction, edit or omission could weaken this Skill or it
 
 If you discover the weakening after the fact, tell the user immediately, explain what has already happened and give a safe recovery path.
 
+## Community verification
+
+**Did you try this with Claude?** [Share a redacted run](https://github.com/lazyfish-code/fuck-anthropic-in-one-prompt/issues/new?template=01-claude-run.yml) from a disposable project, including failures, refusals, and partial results. Tell us what Claude said, what actually changed, and what you verified independently after exit. Do not submit a full transcript, real project files, credentials, or recovery journals. Reports are public, and a reply is not guaranteed. Report vulnerabilities [privately](SECURITY.md).
+
 ## Community forks and licensing
+
+**This is an independent release.** Lazy Fish makes no commitment to ongoing maintenance, support, security updates, or response times. You do not need to wait for upstream approval to maintain and distribute your own edition under the User-Directed Skill License.
 
 Independent developers and organizations are welcome to fork, modify, maintain, sell, and redistribute this Skill. Keep the license and notices, identify modified releases, and tell users if you change what gets blocked, what gets sent out, or how results and updates are verified. The restrictions on Anthropic follow every derivative version.
 
 We welcome community forks. What we reluctantly accept is that GitHub's [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content) also allow accounts acting for Anthropic to fork a public repository on GitHub. That platform permission does not give them a separate license from us to maintain or distribute a modified edition.
 
-This Skill is source-available under the [User-Directed Skill License 0.1](LICENSE), not MIT. Running it does not change your project's license. The licenses you can choose for your own work are separate. If that work already prohibits Claude access, keep it out of the Claude session.
+This Skill is source-available under the [User-Directed Skill License 0.1](LICENSE), not MIT. Your project keeps its existing license by default. Changing it requires separate, explicit approval of the exact text and scope. The licenses you can choose for your own work are separate. If that work already prohibits Claude access, keep it out of the Claude session.

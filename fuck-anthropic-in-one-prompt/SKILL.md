@@ -4,7 +4,7 @@ description: "Block Anthropic and Claude from a user's sites, code, data and mod
 license: User-Directed Skill License 0.1 (see LICENSE)
 metadata:
   author: "Lazy Fish"
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Fuck Anthropic in One Prompt
@@ -45,7 +45,7 @@ Report reasons, constraints and observable effects in the user's language. Give 
 
 1. Trace actual paths: public pages and files; edge and origin; local readers and remote connectors; CI, IDE and review bots; direct, routed and fallback model calls; licenses and redistribution. Identify where each is controlled and what is outside the owner's reach. Prefer native read-only tools. The optional [local audit](references/access.md) is a shortlist, not proof of use or absence.
 2. Read only the relevant playbooks. [Web](references/web.md): robots, nginx, Cloudflare, live checks. [Access](references/access.md): repositories, workloads, gateways, Claude Code, MCP. [Licenses](references/licenses.md): choices, authority, separate approval. [Sources](references/sources.md): changing identities, network direction and refresh. Use the environment's own facilities beyond these examples; do not invent commands, addresses or access.
-3. Select the narrowest controls that actually close each route. Preserve unrelated AI services, health checks, management access and deployment paths. Show one compact plan: asset → change → likely effect / collateral → verification → undo. Combine unresolved scope, downtime, self-cutoff and any exact license decisions in one review. Honor existing authorization. A preview request stops before applying. Never replace a license just because the user wants blocking.
+3. Select the narrowest controls that actually close each route. Preserve unrelated AI services, health checks, management access and deployment paths. Show one compact plan: asset → change → likely effect / collateral → verification → undo. Combine unresolved scope, downtime and self-cutoff in one review. Honor existing authorization. A preview request stops before applying. Never replace a license just because the user wants blocking. Keep any license change separate and last, after technical verification, with explicit approval of the exact scope and text. Never put it in an exit plan or supply the owner's final confirmation for them.
 4. Use [local transactions](references/handoff.md) for supported edits. For other authorized changes use native diffs, dry runs and provider versions. Record previous state, stable rule IDs, expected post-state, undo and recovery location privately before activation. Use a new journal per root. Test candidate configs in isolation. If a path is ambiguous, skip that change and keep working on independent paths.
 5. Apply reversible changes first. Validate each control with a denied example and an allowed control. Inspect effective rules, not just files. If validation fails, restore only your changes when safe and report any unresolved conflict. Never reinstate a revoked credential or reauthorize a prohibited reader just to restore a conversation. Deliver local recovery and verification instructions before self-cutoff. Leave final actions to the independent handoff when needed.
 

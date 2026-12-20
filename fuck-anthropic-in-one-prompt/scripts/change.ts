@@ -6,11 +6,13 @@ import { randomUUID } from "node:crypto"
 import { check, robots, nginx } from "./web"
 import { guard, gateway, json, object } from "./access"
 import { digest, render } from "./licenses"
+import catalog from "../data/licenses.json"
 
 type Image = { text: string, mode: number }
 type Action = {kind:string,path:string}
-type RecordFile = Action & {before:string|null,after:string,mode:number,createdParent:boolean}
-type Plan = {format:1,root:string,expires:number,handoff:boolean,pid:number|null,items:RecordFile[]}
+type RecordFile = Action & {before:string|null,after:string,mode:number,createdParent:boolean,parents:string[],
+  license?:{id:string,version:string,holder:string,year:string}}
+type Plan = {format:2,root:string,rootId:string,expires:number,handoff:boolean,pid:number|null,items:RecordFile[]}
 const max = 1024 * 1024
 const hash = (v:Image|null) => v ? digest(v.text) : null
 function stat(p:string) { return lstatSync(p,{throwIfNoEntry:false}) }
@@ -36,7 +38,24 @@ function required(p:string) {
   return value.text
 }
 
-function target(root:string,op:Action) {
+function directoryId(p:string) {
+  const s=lstatSync(p,{bigint:true})
+  check(s.isDirectory() && s.ino>0n,"Cannot identify physical directory")
+  return String(s.dev)+":"+String(s.ino)
+}
+
+function checkRoot(plan:Plan) {
+  check(realpathSync(plan.root)===plan.root && directoryId(plan.root)===plan.rootId,
+    "Project identity changed; stop and locate the reviewed checkout")
+}
+
+function licenseOnly(items:Action[],pid:number|null,handoff:boolean) {
+  if(!items.some(x=>x?.kind==="license")) return false
+  check(items.length===1 && pid===null && !handoff,"Use a separate manual plan for one license after technical verification")
+  return true
+}
+
+function target(root:string,op:Action,parents:string[]) {
   check(typeof op.path==="string" && op.path.length<500 && !/[\\:\p{C}]/u.test(op.path), "Invalid target path")
   const parts=op.path.split("/")
   check(parts.every(p=>p && p!=="." && p!==".." && p.toLowerCase()!==".git"),"Use safe relative paths")
@@ -51,8 +70,33 @@ function target(root:string,op:Action) {
     p=join(p,part)
     const st=stat(p)
     check(st?.isDirectory() || (!st && op.kind==="guard"),"Missing or linked parent")
+    if(st) parents.push(directoryId(p))
   }
   return join(p,base)
+}
+
+// The receipt binds directories that already existed. For a new .claude,
+// bind the directory we actually created in the private execution journal.
+function checkedTarget(state:string,plan:Plan,i:number) {
+  checkRoot(plan)
+  const item=plan.items[i], actual:string[]=[]
+  const p=target(plan.root,item,actual)
+  const expected=[...item.parents]
+  if(item.createdParent) {
+    const record=join(state,i+".parent")
+    if(stat(join(state,i+".started"))) check(!!stat(record),"Missing directory receipt; inspect manually")
+    if(stat(record) && !(stat(join(state,i+".restored")) && actual.length===0)) {
+      check(!!stat(join(state,i+".started")),"Unexpected directory receipt")
+      expected.push(required(record))
+    }
+  }
+  check(actual.length===expected.length && actual.every((id,j)=>id===expected[j]),
+    "Parent identity changed; do not use this journal on another checkout")
+  return p
+}
+
+function preflight(state:string,plan:Plan) {
+  plan.items.forEach((_,i)=>checkedTarget(state,plan,i))
 }
 
 // Create new metadata files privately. Use same-directory temp files for edits.
@@ -104,7 +148,8 @@ export function prepare(rootPath:string,dir:string,spec:any) {
   check(spec.handoff===undefined || typeof spec.handoff==="boolean","Invalid handoff mode")
   const pid=spec.pid ?? null
   check(pid===null || (Number.isSafeInteger(pid) && pid>1 && pid<=2147483647),"Invalid session PID")
-  const plan:Plan={format:1,root,expires:Date.now()+86400000,handoff:!!spec.handoff || pid!==null,pid,items:[]}
+  const plan:Plan={format:2,root,rootId:directoryId(root),expires:Date.now()+86400000,handoff:!!spec.handoff || pid!==null,pid,items:[]}
+  const manual=licenseOnly(spec.operations,pid,plan.handoff)
   const images:{old:Image|null,text:string}[]=[]
   const seen=new Set<string>()
   let total=0
@@ -112,7 +157,8 @@ export function prepare(rootPath:string,dir:string,spec:any) {
     object(op)
     const fields=["kind","path",...(op.kind==="license"?["id","year","holder","template","rightsConfirmed","approved","reviewedPrevious","reviewedPreview"]:[])]
     check(Object.keys(op).every(k=>fields.includes(k)),"Unknown operation field")
-    const p=target(root,op as Action), key=p.normalize("NFD").toLowerCase()
+    const parents:string[]=[]
+    const p=target(root,op as Action,parents), key=p.normalize("NFD").toLowerCase()
     check(!seen.has(key),"Duplicate target");seen.add(key)
     const old=snapshot(p)
     check(!old || (old.mode & 0o200)!==0,"Read-only file; do not bypass owner policy")
@@ -120,9 +166,12 @@ export function prepare(rootPath:string,dir:string,spec:any) {
     check(Buffer.byteLength(text)<=max && (total+=Buffer.byteLength(text)+(old?Buffer.byteLength(old.text):0))<=8388608,"Plan too large")
     if(op.kind==="guard") plan.handoff=true
     const mode=old?.mode ?? (op.kind==="guard"?0o600:0o644)
-    plan.items.push({kind:op.kind,path:op.path,before:hash(old),after:digest(text),mode,createdParent:!stat(dirname(p))})
+    const license=manual?{id:op.id,version:catalog.find(x=>x.id===op.id)!.name,holder:op.holder,year:op.year}:undefined
+    plan.items.push({kind:op.kind,path:op.path,before:hash(old),after:digest(text),mode,parents,
+      createdParent:op.kind==="guard" && !parents.length,license})
     images.push({old,text})
   }
+  checkRoot(plan)
   mkdirSync(state,{mode:0o700})
   images.forEach(({old,text},i)=>{
     if(old) create(join(state,i+".before"),old.text)
@@ -138,7 +187,9 @@ export function prepare(rootPath:string,dir:string,spec:any) {
     "Compare the plan digest with your separate handoff receipt before use.",
     "Use the trusted Skill's scripts/change.ts from a clean terminal outside the target.",
     "After reviewing your local files"+(plan.handoff?" and ending Claude":"")+", run:",
-    command+" finish"+suffix+(plan.handoff?" --after-exit":""),
+    ...(manual?["Review the license separately after technical verification.",
+      "Supply --approve-license with the independently approved preview SHA-256 to finish. See references/licenses.md."]:
+      [command+" finish"+suffix+(plan.handoff?" --after-exit":"")]),
     command+" verify"+suffix,
     ...(plan.pid ? ["Alternatively, while the confirmed PID is still alive, from a separate terminal:",
       command+" wait"+suffix+" --on-exit"] : []),
@@ -158,7 +209,9 @@ function readPlan(state:string,token:string) {
   const data=required(join(state,"plan.json"))
   check(digest(data)===token,"Plan digest mismatch; use the original receipt")
   const plan=json(data) as Plan
-  check(plan.format===1 && realpathSync(plan.root)===plan.root,"Unsupported plan or root moved")
+  check(plan.format===2,"Unsupported journal: re-prepare pending plans; see handoff.md for manual recovery of previous changes")
+  checkRoot(plan)
+  licenseOnly(plan.items,plan.pid,plan.handoff)
   return plan
 }
 
@@ -171,16 +224,17 @@ function image(state:string,i:number,side:"before"|"after",item:RecordFile):Imag
 }
 
 function restore(state:string,plan:Plan) {
+  preflight(state,plan)
   const conflicts:number[]=[]
   for(let i=plan.items.length-1;i>=0;i--) {
     const item=plan.items[i]
     if(!stat(join(state,i+".started")) || stat(join(state,i+".restored"))) continue
     try {
-      const p=target(plan.root,item), now=snapshot(p)
+      const p=checkedTarget(state,plan,i), now=snapshot(p)
       const original=image(state,i,"before",item)
       if(hash(now)!==item.before || now?.mode!==original?.mode) {
         check(now && now.mode===item.mode,"Mode or target changed")
-        if(hash(now)===item.after) replace(p,now,original)
+        if(hash(now)===item.after) replace(checkedTarget(state,plan,i),now,original)
         else {
           // Only remove an intact unique insertion. Preserve later surrounding edits.
           check(item.kind==="robots" || item.kind==="nginx","Non-mergeable edit")
@@ -191,11 +245,11 @@ function restore(state:string,plan:Plan) {
           const block=next.slice(start,last+1)
           const parts=now.text.split(block)
           check(parts.length===2 && (!parts[0] || parts[0].endsWith("\n")) && !parts.join("").includes("FAIOP "+item.kind),"Managed block changed")
-          replace(p,now,{text:parts.join(""),mode:now.mode})
+          replace(checkedTarget(state,plan,i),now,{text:parts.join(""),mode:now.mode})
         }
       }
       if(item.createdParent && stat(dirname(p))) {
-        try {rmdirSync(dirname(p))} catch(e:any) {if(e.code!=="ENOTEMPTY") throw e}
+        try {rmdirSync(dirname(checkedTarget(state,plan,i)))} catch(e:any) {if(e.code!=="ENOTEMPTY") throw e}
       }
       create(join(state,i+".restored"),"ok\n")
     } catch {conflicts.push(i)}
@@ -222,6 +276,8 @@ function gone(pid:number) {
 export async function waitForExit(dir:string,token:string) {
   const state=realpathSync(dir)
   const plan=readPlan(state,token)
+  check(!licenseOnly(plan.items,plan.pid,plan.handoff),"License plans cannot run on exit")
+  preflight(state,plan)
   const pid=plan.pid
   check(plan.handoff && pid && pid!==process.pid && !gone(pid),"Need the confirmed live session PID; otherwise finish manually")
   const deadline=Math.min(plan.expires,Date.now()+30*60*1000)
@@ -239,19 +295,25 @@ export async function waitForExit(dir:string,token:string) {
   return {ok:verification.ok,applied,verification}
 }
 
-export function execute(task:string,dir:string,token:string,confirmed=false) {
+export function execute(task:string,dir:string,token:string,confirmed=false,approval?:string) {
   const state=realpathSync(dir), plan=readPlan(state,token)
   const rows=plan.items
   if(task==="verify") {
     const checks=rows.map((item,i)=>{
       try {
-        const now=snapshot(target(plan.root,item))
+        const now=snapshot(checkedTarget(state,plan,i))
         return {i,kind:item.kind,ok:validateFile(item,now)}
       } catch {return {i,kind:item.kind,ok:false}}
     })
     return {ok:checks.every(x=>x.ok),evidence:"local files only; no live service assertion",checks}
   }
   check(task==="finish" || task==="rollback","Unknown action")
+  if(task==="finish" && licenseOnly(rows,plan.pid,plan.handoff)) {
+    const row=rows[0]
+    check(row.license && !confirmed,"Manual license confirmation required; no handoff")
+    console.error(JSON.stringify({target:join(plan.root,row.path),...row.license,previous:row.before,preview:row.after}))
+    check(approval && approval===row.after,"Review separately; supply --approve-license with the approved preview SHA-256")
+  } else check(approval===undefined,"License approval applies only to a single license")
   const lock=join(state,"LOCK")
   create(lock,String(process.pid))
   try {
@@ -264,8 +326,9 @@ export function execute(task:string,dir:string,token:string,confirmed=false) {
     check(Date.now()<plan.expires,"Expired plan; prepare again")
     check(!plan.handoff || confirmed,"End the session first; use --after-exit from a separate terminal")
     if(plan.pid) check(gone(plan.pid),"Session PID still present")
+    preflight(state,plan)
     const values=rows.map((item,i)=>{
-      const p=target(plan.root,item),now=snapshot(p)
+      const p=checkedTarget(state,plan,i),now=snapshot(p)
       const old=image(state,i,"before",item),next=image(state,i,"after",item)!
       const started=!!stat(join(state,i+".started"))
       if(started || item.before===item.after) {
@@ -280,16 +343,19 @@ export function execute(task:string,dir:string,token:string,confirmed=false) {
       for(const v of values) {
         if(!v) continue
         const {i,p,old,next,item}=v
-        target(plan.root,item)
+        checkedTarget(state,plan,i)
         create(join(state,i+".started"),"pending\n")
-        if(item.createdParent) mkdirSync(dirname(p),{mode:0o700})
-        replace(p,old,next)
-        check(validateFile(item,snapshot(p)),"Read-back mismatch")
+        if(item.createdParent) {
+          mkdirSync(dirname(p),{mode:0o700})
+          create(join(state,i+".parent"),directoryId(dirname(p)))
+        }
+        replace(checkedTarget(state,plan,i),old,next)
+        check(validateFile(item,snapshot(checkedTarget(state,plan,i))),"Read-back mismatch")
         writes++
       }
     } catch {
+      if(!stat(join(state,"closed"))) create(join(state,"closed"),"failed\n")
       const conflicts=restore(state,plan)
-      create(join(state,"closed"),"failed\n")
       throw Error("Apply failed; recovery conflicts by index: "+JSON.stringify(conflicts))
     }
     return {ok:true,writes,action:"finish",evidence:"local files only"}
@@ -299,9 +365,11 @@ export function execute(task:string,dir:string,token:string,confirmed=false) {
 if(import.meta.main) {
   try {
     const [task,a,b,c,...extra]=process.argv.slice(2)
-    check(task && a && b && !extra.length && (task==="prepare"?!!c:task==="wait"?c==="--on-exit":(!c||c==="--after-exit")),
-      "prepare ROOT JOURNAL SPEC.json | finish JOURNAL DIGEST [--after-exit] | wait JOURNAL DIGEST --on-exit | verify|rollback JOURNAL DIGEST")
-    const result=task==="prepare"? prepare(a,b,json(required(c))) : task==="wait" ? await waitForExit(a,b) : execute(task,a,b,c==="--after-exit")
+    const manual=task==="finish" && c==="--approve-license"
+    check(task && a && b && (manual ? extra.length===1 : extra.length===0 &&
+      (task==="prepare"?!!c:task==="wait"?c==="--on-exit":!c||(task==="finish" && c==="--after-exit"))),
+      "prepare ROOT JOURNAL SPEC.json | finish JOURNAL DIGEST [--after-exit | --approve-license PREVIEW_SHA256] | wait JOURNAL DIGEST --on-exit | verify|rollback JOURNAL DIGEST")
+    const result=task==="prepare"? prepare(a,b,json(required(c))) : task==="wait" ? await waitForExit(a,b) : execute(task,a,b,c==="--after-exit",extra[0])
     console.log(JSON.stringify(result,null,2))
     if("ok" in result && !result.ok) process.exitCode=2
   } catch(e:any) {

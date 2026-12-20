@@ -7,7 +7,8 @@ import {strict as assert} from "node:assert"
 const root=resolve(import.meta.dir,"..")
 const skill="fuck-anthropic-in-one-prompt"
 const source=skill+"-source"
-const files=["LICENSE","README.md","CONTRIBUTING.md","tools/pack.ts","tests/demo.ts","tests/change.test.ts","tests/policy.test.ts","tests/nginx.test.ts"]
+const files=["SECURITY.md",...["01-claude-run.yml","02-bug.yml","config.yml"].map(n=>".github/ISSUE_TEMPLATE/"+n),
+  "LICENSE","README.md","CONTRIBUTING.md","tools/pack.ts","tests/demo.ts","tests/change.test.ts","tests/policy.test.ts","tests/nginx.test.ts"]
 const bundle=["SKILL.md","LICENSE","assets/NACIR-0.1.txt","data/licenses.json","data/sources.json",
   ...["access","web","licenses","sources","handoff"].map(k=>"references/"+k+".md"),
   ...["access","audit","change","feeds","licenses","probe","web"].map(k=>"scripts/"+k+".ts")

@@ -1,0 +1,35 @@
+name: Bug or unintended block
+description: Report a reproducible non-security issue using a synthetic example.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "This report is public. Use a disposable example. Never attach full transcripts, real files, secrets or journals. Use Security → Report a vulnerability for security concerns. Replies are not guaranteed."
+  - type: input
+    id: version
+    attributes:
+      label: Skill release or fork, client version, OS and Bun version
+      description: Give only non-identifying details. Mark unknowns explicitly.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal synthetic steps
+      description: Include the scope and command or prompt. Do not post private configuration.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed results
+      description: Include unintended effects, allowed controls and rollback outcome if tested.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report
+      options:
+        - label: I used synthetic material and removed personal details, accounts, paths, hosts, IPs, credentials and private logs.
+          required: true
