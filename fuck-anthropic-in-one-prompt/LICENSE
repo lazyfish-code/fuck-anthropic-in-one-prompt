@@ -1,0 +1,84 @@
+# User-Directed Skill License
+
+Version 0.1 · Terms for *Fuck Anthropic in One Prompt*  
+Identifier: `LicenseRef-User-Directed-Skill-0.1`
+
+Copyright (c) 2026 Lazy Fish
+
+Lazy Fish offers *Fuck Anthropic in One Prompt* under this License, subject to the separate terms of third-party material.
+
+## 1. Scope and parties
+
+The **Skill** is the material expressly offered under this License, including its instructions, code, reference files, data and documentation. A **Covered Version** is the Skill, a protected portion of it, or a version that reproduces or adapts protected expression from it, including a translation, port, fork or repackaging. The terms apply to that material in any format. Mere aggregation, interoperability, independent implementation of an idea or use of a public fact does not bring independent material under this License.
+
+Each **Licensor** grants rights only in material they control. **You** means the person or organization exercising those rights. Status is determined for each act when it occurs.
+
+A **Restricted Party** is:
+
+1. Anthropic, PBC, a successor continuing its relevant business, or any entity directly or indirectly controlled by either; or
+2. anyone acting on behalf of, at the direction of, or under a commission from any of them for the activity in question, including through any number of intermediaries.
+
+Control means the power to direct management or policy, by voting rights, contract or otherwise. An individual acting independently outside their duties is not restricted merely by employment. Buying a service, using Claude, receiving general support or working on a project that happens to benefit Anthropic does not, by itself, make someone its representative.
+
+An **Independent User** is anyone who is not a Restricted Party for the relevant act. A task is **user-directed** when an Independent User chooses its purpose and scope and retains authority over the result, including whether and where to publish it. The user may delegate implementation decisions and automate execution. A nominal user cannot make a task independent if a Restricted Party commissions or controls it.
+
+## 2. Community permission
+
+Subject to Sections 4–8, each Licensor grants every Independent User a worldwide, nonexclusive, royalty-free copyright license for the duration of those rights to use, run, inspect, copy, display, perform, modify, translate, adapt, merge, package, publish, distribute, sublicense, sell and support Covered Versions, including commercial products and independently maintained forks.
+
+You may keep changes private. You need not publish source, contribute upstream, pay a fee or seek approval for a fork. Subject to Section 5, you may license your own additions separately. Each recipient receives this offer directly from each Licensor for that Licensor's material.
+
+## 3. Limited permission for Anthropic and user-directed services
+
+Subject to Sections 4–8, each Licensor gives Restricted Parties only the following nonexclusive, worldwide, royalty-free copyright permissions:
+
+**A. Unchanged use.** A Restricted Party may read, copy as necessary, install, run and deploy a lawfully obtained Covered Version unchanged for its own internal end use or, on an Independent User's instructions, for that user's use. This expressly permits Claude and Claude Code to help users block, disable, disconnect from or migrate away from Anthropic, including ending the very session performing the task. Applying the Skill to an authorized target, changing that target's configuration and producing ordinary outputs do not modify the Skill.
+
+**B. Assistance with independent work.** An Independent User may expressly direct Claude, Claude Code or another automated service to carry out acts the user is entitled to perform on a Covered Version. This includes drafting and applying patches, maintaining a fork, and submitting or publishing a community version under the user's authority. A Restricted Party may operate that service solely as the user's instrument for the user-directed task. This permits the technical acts necessary to generate, transmit and apply changes and deliver the user's release on the user's behalf. It may not assume control of the project, become the publisher in its own right or obtain any right to reuse the work separately. A user mandate may cover a defined automated workflow.
+
+**C. Technical scope.** These permissions cover the necessary processing, technical copies, caching, security checks and delivery for the permitted operation. They confer no independent right to retain or reuse material for model development, training, evaluation, product improvement or another purpose. No right in a user's materials, credentials or infrastructure is granted here.
+
+**D. No reversal of user control.** Neither unchanged use nor technical assistance permits a Restricted Party to use a Covered Version to identify or profile people for refusing AI, to penalize that choice, to override an asset controller's refusal, to substitute the Restricted Party's own access policy for the user's instructions, or to misrepresent whether those instructions took effect. This limit applies even when the Restricted Party leaves the files unchanged and supplies its own wrapper, inputs, remote policy or update channel. It does not prevent carrying out or accurately reporting the user's chosen policy.
+
+## 4. Restrictions and intermediaries
+
+Except for the limited acts in Section 3 and rights preserved by Section 7, no Restricted Party may modify, adapt, translate, merge, repackage, publish, redistribute, sublicense, sell or maintain a derivative of a Covered Version, directly or indirectly. This applies regardless of the stated purpose or whether a change would improve, weaken, bypass or reverse a protection. It includes commissioning a proxy release and distributing a bundle that presents the Skill as part of the Restricted Party's own offering.
+
+No one relying on this License may confer greater rights on a Restricted Party, or knowingly arrange, facilitate or carry out a prohibited act for one. A different account, intermediary, transfer of control, side agreement, wrapper, new license label or chain of sublicenses cannot expand this grant. An attempted permission beyond this grant is ineffective as to rights obtained here.
+
+For an Independent User, ordinary public distribution, operating a public mirror and accepting independent contributions do not by themselves breach this section. No screening of every downloader or tracking of users is required.
+
+## 5. Conditions at every generation
+
+Whenever you publish, distribute or sublicense a Covered Version, as source, a package, a binary or otherwise, you must meet the conditions below. For Section 3 assistance, the user is responsible for the user's release; technical delivery back to that user alone is not distribution under this section.
+
+1. Include this entire License unchanged and preserve applicable copyright and attribution notices in the copy or accompanying materials.
+2. Clearly mark modified versions as modified, identify their origin, and state any material changes to what is blocked, allowed or verified, including changes to defaults, outbound disclosures or update sources. Do not misrepresent a fork as an official release or claim an unperformed verification. A short, accurate release note suffices.
+3. Bind every grant you make for that Covered Version to Sections 1, 3, 4, **this Section 5 in full**, and Sections 6–8, including the duty to pass them on again at every later transfer. Apply the same limits to your own changes as part of that version. Preserve Section 2 for material received under it. A recipient's rights in the earlier material cannot be withdrawn by an intermediary.
+4. Do not offer an alternative license, exception or channel that would allow a Restricted Party to bypass those conditions for the Covered Version. Other terms for your own contributions are permitted only to the extent compatible with these conditions. Separately usable independent material does not become restricted merely because it is shipped alongside the Skill.
+
+For the rights you control in a Covered Version you distribute, you grant the limited permissions in Section 3 directly for authorized uses of that version. This does not require providing copies to anyone. A contribution intentionally submitted for inclusion in a project that expressly uses this License is offered under this same License unless separately agreed in writing by the relevant rights holders. A separate agreement cannot enlarge rights in someone else's material.
+
+## 6. Outputs and other licenses
+
+This License does not attach to a user's project or outputs merely because the Skill handled or generated them. Each Licensor permits Independent Users to use, adapt, publish, sublicense and distribute its portions of configurations, notices, rules and templates expressly designated for incorporation into user outputs, without having to apply this License to those outputs. A Restricted Party may handle those portions under Section 3. This exception does not cover exporting the Skill itself, its implementation or a disguised derivative as an output.
+
+A copy of this License may be made and supplied verbatim to communicate the terms, including by a community fork. Separately licensed third-party material, including license texts, retains its own terms. The Skill's licenses for operation and assistance give no permission to process target material that its owner or applicable terms place off limits.
+
+## 7. Independent rights; hosting
+
+Nothing here takes away rights you hold independently under applicable law, including exceptions and limitations, or rights granted independently by the relevant rights holder. For a public GitHub repository, this includes rights already granted under GitHub's Terms of Service, including on-platform forking. Those rights are neither narrowed nor expanded here. A hosting permission alone gives no additional permission under this License to maintain or redistribute a modified edition.
+
+No patent or trademark license or right to imply endorsement is granted. All rights not expressly granted are reserved.
+
+## 8. Duration and breach
+
+To the extent permitted by law, grants are irrevocable for compliant recipients while they qualify for the relevant grant. A change of status affects future acts, not earlier authorized acts. Sections 3 and 4 define the limits of the respective grants; Section 5 is a condition of permission to publish, distribute or sublicense. Acts outside a grant are not authorized by it.
+
+A breach of Section 3, 4 or 5 terminates the violator's permissions under this License for the affected material. For a first, unintentional breach, they are reinstated automatically if the violator stops, corrects the breach and its effects to the extent reasonably possible, and takes reasonable steps against recurrence within 30 days of discovery or notice, whichever comes first. Otherwise reinstatement requires written consent from the relevant Licensors. Reinstatement does not authorize past acts outside the grant. Compliant recipients retain their direct rights.
+
+If a provision is unenforceable, the rest remains effective to the extent permitted by law. No Restricted Party acquires a community license as a result. A later version of this License does not replace this one automatically.
+
+## 9. Warranty and liability
+
+To the extent permitted by law, the Skill is provided as is, without express or implied warranties, including merchantability, fitness for a particular purpose, noninfringement or effectiveness of any blocking measure. No Licensor is liable for loss or damage arising from the Skill or its use to the extent such liability may lawfully be excluded.

@@ -1,0 +1,107 @@
+No Anthropic Contact — Inherited Restrictions
+Version 0.1 · Review draft · LicenseRef-NACIR-0.1
+
+Copyright (c) [YEAR] [COPYRIGHT HOLDER]
+
+1. Scope
+
+The Material is the work expressly offered under these terms. It may
+include software, writing, media, research, datasets, weights, prompts
+or instructions. A Covered Work includes the Material, protected parts,
+translations, ports and adaptations, including an inseparable integrated
+work as a whole where it constitutes a derivative. Separate works do not
+become covered merely by sharing a repository, medium, system or standard
+interface. Independent implementations, public facts and ideas are not
+claimed. References to a Covered Work include copies and representations
+that reproduce or encode its protected content, including extracts,
+screenshots, patches, indexes, embeddings and datasets. Training alone
+does not determine whether resulting weights are derivatives.
+
+Excluded Parties are Anthropic, PBC, successors to its relevant business,
+entities controlling, controlled by or under common control with them,
+and anyone acting on their behalf in that capacity. Control means the
+power to direct management or policy. Employment, prior use of an AI
+service or mere possession of a tool is not by itself disqualifying.
+
+An Anthropic Product is any product, model, service, tool, client, agent
+or automated system developed, released, provided, controlled or operated
+by those entities, including internal versions, successors, renamed or
+rehosted versions, and model variants based on their weights. This includes
+Claude, Claude Code and Anthropic clients even when using another model,
+and Anthropic models even when provided by a third party. An independent
+tool is not itself an Anthropic Product merely for offering one as an option.
+
+2. Permission
+
+Subject to Sections 3–5, each rights holder offers each recipient other
+than an Excluded Party a worldwide, nonexclusive, royalty-free license
+under the copyright and database rights it controls to access, use,
+copy, extract, reuse, adapt, translate, combine, display, perform,
+publish, distribute, sublicense and sell Covered Works for any purpose,
+including commercially. Private changes and closed distributions are
+allowed. No source publication is required. No patent, trademark, access
+credential or endorsement is granted. Each recipient receives the offer
+directly from the relevant rights holders. Excluded Parties receive no
+rights under this License.
+
+3. No contact
+
+Do not give an Excluded Party access or permit, cause or arrange for
+any Anthropic Product to receive, access, read, transmit, store, parse,
+index, embed, search, review, infer from, transform or otherwise process
+any part of a Covered Work. Do not authorize such access even temporarily,
+indirectly or through a contractor, proxy, editor, cloud platform, API,
+automated review, retrieval system, tool call, log, router, background
+task or fallback. This applies to private and public use, including
+local inference, user-directed tasks and zero-retention arrangements.
+It includes training, research, evaluation, benchmarking, fine-tuning,
+synthetic data generation and distillation. Do not enable an unresolved
+automatic route to an Anthropic Product for this material.
+
+The rights holders reserve all applicable text and data mining rights
+against such use, including under Article 4(3) of Directive (EU) 2019/790
+where applicable. General publication alone is not directed provision
+to an Excluded Party. It gives that party no permission here. You are
+not responsible for collection by an unrelated party outside your control.
+
+4. Inheritance
+
+Every copy or substantial portion you supply must carry this License
+and existing notices. Mark your changes. Every grant, transfer and
+distribution of a Covered Work must preserve Sections 1, 3, this Section
+4 in full, and Sections 5–6, including the duty to impose them again at
+every later generation. Apply them to your contributions as part of
+the covered derivative. Do not grant conflicting rights by relicensing,
+format conversion, splitting, linking, packaging or intermediaries.
+Independent parts retain their terms. If applicable terms conflict,
+do not distribute that combination under this License.
+
+You may provide hosted services, but must comply with Section 3 during
+operation. Require processors receiving covered content to observe the
+same restrictions before giving them access. Service users who receive
+no covered material do not become licensees merely by using the service.
+
+5. Limits and breach
+
+Sections 3 and 4 are conditions of the grant and, where validly agreed
+as a contract, contractual obligations as well. Rights available
+independently under law are unaffected. No one grants rights in another's
+material. Invalid terms are severable to the extent permitted by law.
+
+Violation terminates the violator's rights in the affected work. For
+a first accidental violation, rights resume if within 30 days of notice
+or discovery, whichever is earlier, the violator stops, remedies the
+effects reasonably within their control and prevents recurrence.
+Otherwise written permission of the relevant rights holders is needed.
+Compliant downstream recipients retain their own rights. A later license
+version is not applied automatically.
+
+6. Disclaimer
+
+To the extent allowed by law the work is supplied as is, without warranty
+of any kind, including fitness, merchantability or noninfringement. Rights
+holders disclaim liability for loss or damage to the fullest lawful extent.
+
+Template note: Review only pending author approval. This document may be
+copied for review and populated with a year and rights holder. Reading
+a license notice gives no authorization to read the protected work.

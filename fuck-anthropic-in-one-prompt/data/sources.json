@@ -1,0 +1,116 @@
+{
+  "verified": "2026-12-21",
+  "policy": "Observation only; revalidate at time of use. No automated IP installation.",
+  "feeds": [
+    {
+      "id": "bots",
+      "url": "https://claude.com/crawling/bots.json",
+      "direction": "inbound-to-site",
+      "products": [
+        "ClaudeBot",
+        "Claude-User",
+        "Claude-SearchBot"
+      ],
+      "confidence": "published, neither exclusive nor complete; never attribute by IP alone",
+      "update": "compare offline using feeds.ts; review all changes; recheck daily",
+      "maxAgeSeconds": 86400
+    },
+    {
+      "id": "sail",
+      "url": "https://claude.com/.well-known/sail",
+      "direction": "inbound-to-site",
+      "products": [
+        "Claude-Agent",
+        "ClaudeBot",
+        "Claude-SearchBot",
+        "Claude-User"
+      ],
+      "confidence": "check service exhaustive and prefix set exclusive separately; draft format",
+      "update": "feeds.ts; never extend published TTL",
+      "maxAgeSeconds": 3600
+    }
+  ],
+  "ranges": [
+    {
+      "direction": "inbound-to-owner",
+      "products": "Hosted connectors, hooks, Git and file downloads; multiple tenants; some regions omitted",
+      "cidrs": [
+        "160.79.104.0/21",
+        "153.61.208.0/20"
+      ],
+      "url": "https://platform.claude.com/docs/en/api/ip-addresses",
+      "confidence": "official, direction-specific and incomplete",
+      "update": "recheck manually before use, including the phased-out section"
+    },
+    {
+      "direction": "outbound-from-owner",
+      "products": "Direct API and web destinations; not third-party cloud platforms",
+      "cidrs": [
+        "160.79.104.0/23",
+        "153.61.224.0/22",
+        "2607:6bc0::/48"
+      ],
+      "url": "https://platform.claude.com/docs/en/api/ip-addresses",
+      "confidence": "official, direction-specific and incomplete",
+      "update": "recheck manually before use, including the phased-out section"
+    }
+  ],
+  "domains": [
+    {
+      "host": "api.anthropic.com",
+      "role": "API",
+      "direction": "outbound-from-owner",
+      "confidence": "documented example, not proof of model identity",
+      "update": "review vendor page per deployment",
+      "url": "https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls"
+    },
+    {
+      "host": "claude.ai",
+      "role": "web",
+      "direction": "outbound-from-owner",
+      "confidence": "documented example, not proof of model identity",
+      "update": "review vendor page per deployment",
+      "url": "https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls"
+    },
+    {
+      "host": "platform.claude.com",
+      "role": "console",
+      "direction": "outbound-from-owner",
+      "confidence": "documented example, not proof of model identity",
+      "update": "review vendor page per deployment",
+      "url": "https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls"
+    },
+    {
+      "host": "bridge.claudeusercontent.com",
+      "role": "Desktop and Chrome bridge",
+      "direction": "outbound-from-owner",
+      "confidence": "documented example, not proof of model identity",
+      "update": "review vendor page per deployment",
+      "url": "https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls"
+    },
+    {
+      "host": "downloads.claude.ai",
+      "role": "installation, not inference",
+      "direction": "outbound-from-owner",
+      "confidence": "documented example, not proof of model identity",
+      "update": "review vendor page per deployment",
+      "url": "https://code.claude.com/docs/en/self-hosted-agent-proxy-setup"
+    },
+    {
+      "host": "claude.googleapis.com",
+      "role": "Google gateway",
+      "direction": "outbound-from-owner",
+      "confidence": "documented example, not proof of model identity",
+      "update": "review vendor page per deployment",
+      "url": "https://platform.claude.com/docs/en/api/ip-addresses"
+    },
+    {
+      "host": "aws-external-anthropic.{region}.api.aws",
+      "role": "AWS platform",
+      "direction": "outbound-from-owner",
+      "confidence": "documented example, not proof of model identity",
+      "update": "review vendor page per deployment",
+      "url": "https://platform.claude.com/docs/en/api/ip-addresses"
+    }
+  ]
+}
